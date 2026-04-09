@@ -51,7 +51,7 @@ static void insertion_sort(int *arr, int len)
     // sort and median code to be added
     {
         for (int i =1; i < len; i++){
-            
+
         }
     }
 }
@@ -64,6 +64,8 @@ static int compute_median(const int *samples, int len)
     int buf[FILTER_WINDOW];
     memcpy(buf, samples, len * sizeof(int));
     /* add code here */
+
+    return buf[len/2]; // remember to add int type cast 
 }
 
 /**********************/
