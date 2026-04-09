@@ -7,7 +7,7 @@
  *  - esp_timer triggers ADC sampling every N ms into a FreeRTOS queue
  *  - A dedicated task computes median and logs every N*M ms
  *
- * Wiring: Connect a signal/sensor to GPIO33. 
+ * Wiring: Connect a signal/sensor to GPIO33.
  * Standard OTTO sensor module connected to GPIO33 is the line follower sensor.
  *
  */
@@ -17,20 +17,20 @@
 #include "freertos/queue.h"
 #include "esp_timer.h"
 #include "esp_adc/adc_oneshot.h"
-#include "soc/adc_channel.h"  // for ADC1_GPIO33_CHANNEL
+#include "soc/adc_channel.h" // for ADC1_GPIO33_CHANNEL
 #include "esp_log.h"
 
 /**********************/
 /* Configuration      */
 /**********************/
-#define SAMPLE_INTERVAL_MS  10              /* Sample every 10 ms      */
-#define FILTER_WINDOW       7               /* Compute median every 70 ms (7 × 10 ms) */
-#define ADC_CHANNEL         ADC1_GPIO33_CHANNEL /* GPIO34 on most ESP32    */
-#define ADC_UNIT            ADC_UNIT_1
-#define ADC_BITWIDTH        ADC_BITWIDTH_12
-#define ADC_ATTEN           ADC_ATTEN_DB_12 /* 0–3.3 V range           */
-#define QUEUE_DEPTH         32              /* Raw sample queue size   */
-#define TAG                 "ADC_FILTER"
+#define SAMPLE_INTERVAL_MS 10           /* Sample every 10 ms      */
+#define FILTER_WINDOW 7                 /* Compute median every 70 ms (7 × 10 ms) */
+#define ADC_CHANNEL ADC1_GPIO33_CHANNEL /* GPIO34 on most ESP32    */
+#define ADC_UNIT ADC_UNIT_1
+#define ADC_BITWIDTH ADC_BITWIDTH_12
+#define ADC_ATTEN ADC_ATTEN_DB_12 /* 0–3.3 V range           */
+#define QUEUE_DEPTH 32            /* Raw sample queue size   */
+#define TAG "ADC_FILTER"
 
 /**********************/
 /* Globals            */
@@ -48,6 +48,12 @@ static esp_timer_handle_t s_timer_handle;
 static void insertion_sort(int *arr, int len)
 {
     /* add code here */
+    // sort and median code to be added
+    {
+        for (int i =1; i < len; i++){
+            
+        }
+    }
 }
 
 /**
@@ -93,9 +99,11 @@ static void filter_task(void *pvParameters)
     ESP_LOGI(TAG, "Filter task started (window = %d samples, %d ms)",
              FILTER_WINDOW, FILTER_WINDOW * SAMPLE_INTERVAL_MS);
 
-    while (1) {
+    while (1)
+    {
         /* Accumulate a full window of raw samples */
-        for (int i = 0; i < FILTER_WINDOW; i++) {
+        for (int i = 0; i < FILTER_WINDOW; i++)
+        {
             xQueueReceive(s_raw_queue, &samples[i], portMAX_DELAY);
         }
 
@@ -105,7 +113,8 @@ static void filter_task(void *pvParameters)
         /* Log raw values and median */
         char raw_buf[FILTER_WINDOW * 6 + 4];
         int pos = 0;
-        for (int i = 0; i < FILTER_WINDOW; i++) {
+        for (int i = 0; i < FILTER_WINDOW; i++)
+        {
             pos += snprintf(raw_buf + pos, sizeof(raw_buf) - pos,
                             "%d%s", samples[i], (i < FILTER_WINDOW - 1) ? ", " : "");
         }
